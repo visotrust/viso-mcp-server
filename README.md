@@ -369,12 +369,12 @@ Returns a confirmation message.
 
 Returns a list of user audit log events, limited to 500 records.
 
-#### `get_audit_log_events` - Get filtered audit log events (user, org, assessment, and relationship events)
+#### `get_audit_log_events` - Get filtered audit log events (user, org, assessment, relationship and own risk advisory events)
 - start: Start date/time of the query, ISO-8601 with offset (string, required)
 - end: End date/time of the query, ISO-8601 with offset (string, required)
-- eventTypes: Optional set of event types to filter (e.g. `ASSESSMENT_COMPLETED`, `RELATIONSHIP_CREATED`); leave empty for all (string[], optional)
+- eventTypes: Optional set of event types to filter (e.g. `ASSESSMENT_COMPLETED`, `RELATIONSHIP_CREATED`, `RISK_ADVISORY_CREATED`); leave empty for all (string[], optional)
 
-Returns polymorphic audit log event records. Each item has at least `auditEventType` and `dateTime`.
+Returns polymorphic audit log event records. Each item has at least `auditEventType` and `dateTime`. `RISK_ADVISORY_CREATED`, `RISK_ADVISORY_UPDATED` and `RISK_ADVISORY_DELETED` events, for your organization's own risk advisories, also have `riskAdvisoryId`, `title` and the `userId` and `email` of who made the change.
 
 ### Business Units
 
@@ -653,6 +653,52 @@ Returns the latest intelligence report for the specified vendor and source.
 - vendorId: Vendor ID (number, required)
 
 Returns security, compliance, vulnerability, legal, geopolitical, financial and operational advisories published for the vendor.
+
+#### `get_risk_advisories_by_relationship` - Get all risk advisories for the vendor of one of your relationships
+- id: Relationship ID (number, required)
+
+Returns the same advisories as `get_risk_advisories_by_vendor`, for the relationship's vendor.
+
+#### Your organization's own risk advisories
+
+Your organization can create risk advisories that only it can see. They appear alongside VISO TRUST's advisories in your lists, including the two tools above, and nobody else sees them, including the organization they are about. Org admins and org users can create, update and delete them; read-only users can only read them.
+
+#### `get_own_risk_advisories` - Get the risk advisories your organization created
+- search: Words to find in the title and description (string, optional)
+- orgId: Only advisories about this organization (number, optional)
+
+Returns your organization's own advisories, newest first.
+
+#### `get_own_risk_advisory` - Get one of your organization's own risk advisories
+- id: Risk advisory ID (UUID, required)
+
+Returns the advisory, or a not-found error for one your organization didn't create.
+
+#### `create_own_risk_advisory` - Create a risk advisory only your organization can see
+- request: Risk advisory parameters (object, required)
+  - orgId: The organization the advisory is about: a vendor in the VISO TRUST directory, one of your own custom organizations, or one you have a relationship with (number, required). Any other organization reads as not found. It can't be changed later; to cover another organization, create a new advisory.
+  - type: Kind of risk (string enum: `SECURITY`, `COMPLIANCE`, `SEC_8K`, `LEGAL`, `GEOPOLITICAL`, `FINANCIAL` or `OPERATIONAL`, required). `VULNERABILITY` advisories can't be created this way.
+  - title: Short title, at most 125 characters (string, required)
+  - description: What happened and why it matters, as HTML (string, optional). Only a safe subset of tags is kept (no scripts, images or event handlers), and the text comes back HTML-encoded, so use `<br>` or `<p>` for line breaks.
+  - publishedDate: When it was published, as `YYYY-MM-DD`; not in the future (string, required)
+  - material: Whether it is a material security incident; only a `SECURITY` advisory can be material (boolean, required)
+  - url: The http(s) URL the information comes from (string, required). Your organization can't have two advisories about the same organization from the same URL.
+  - remediation: What to do about it, as HTML (string, optional), kept and returned the same way as `description`.
+
+Returns the created advisory.
+
+#### `update_own_risk_advisory` - Replace one of your organization's own risk advisories
+- id: Risk advisory ID (UUID, required)
+- request: Same fields as `create_own_risk_advisory`. Optional fields left out are cleared. `orgId` must stay the same: an advisory can't be moved to another organization.
+
+Returns the updated advisory.
+
+#### `delete_own_risk_advisory` - Permanently delete one of your organization's own risk advisories
+- id: Risk advisory ID (UUID, required)
+
+Deletes the advisory with its comments and impact report. This cannot be undone.
+
+Creating, updating and deleting them is recorded in your audit log as `RISK_ADVISORY_CREATED`, `RISK_ADVISORY_UPDATED` and `RISK_ADVISORY_DELETED`.
 
 ### Users
 
