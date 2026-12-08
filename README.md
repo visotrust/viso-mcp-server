@@ -669,7 +669,7 @@ Your organization can create risk advisories that only it can see. They appear a
 - page: Zero-based page number (number, optional, default 0)
 - size: Advisories per page (number, optional, default 100, max 500)
 
-Returns one page of your organization's own advisories, newest first: `totalCount` (all matches), `page`, `size`, `hasMore`, and `advisories`.
+Returns one page of your organization's own advisories, most recently published first: `totalCount` (all matches), `page`, `size`, `hasMore`, and `advisories`.
 
 #### `get_own_risk_advisory` - Get one of your organization's own risk advisories
 - id: Risk advisory ID (UUID, required)

@@ -57,7 +57,7 @@ public class RiskAdvisoryService {
     @Tool(
             name = "get_own_risk_advisories",
             description =
-                    "Get one page of the risk advisories your organization created for itself, newest first. "
+                    "Get one page of the risk advisories your organization created for itself, most recently published first. "
                             + "Only your organization can see these. totalCount is the full number of matches; "
                             + "when hasMore is true, request the next page or narrow the filters rather than "
                             + "presenting the list as complete.")
