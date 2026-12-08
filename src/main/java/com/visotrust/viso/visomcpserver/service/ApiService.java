@@ -86,6 +86,13 @@ public class ApiService {
         return response.getBody();
     }
 
+    /** GET returning the full response, for endpoints that report paging in headers. */
+    public <R> ResponseEntity<R> getForEntity(
+            String path, ParameterizedTypeReference<R> responseType) {
+        HttpEntity<?> entity = new HttpEntity<>(createHeaders());
+        return restTemplate.exchange(baseUrl + path, HttpMethod.GET, entity, responseType);
+    }
+
     public <T, R> R post(String path, T request, Class<R> responseType) {
         HttpHeaders headers = createHeaders();
         HttpEntity<T> entity = new HttpEntity<>(request, headers);

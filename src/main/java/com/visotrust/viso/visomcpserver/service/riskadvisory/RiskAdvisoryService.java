@@ -1,6 +1,7 @@
 /* Copyright (c) 2025 VISO TRUST */
 package com.visotrust.viso.visomcpserver.service.riskadvisory;
 
+import com.visotrust.viso.visomcpserver.model.riskadvisory.OwnRiskAdvisoryPage;
 import com.visotrust.viso.visomcpserver.model.riskadvisory.OwnRiskAdvisoryRequest;
 import com.visotrust.viso.visomcpserver.model.riskadvisory.RiskAdvisory;
 import com.visotrust.viso.visomcpserver.service.ApiService;
@@ -10,6 +11,8 @@ import java.util.List;
 import java.util.UUID;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
+import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 import org.springframework.validation.annotation.Validated;
@@ -20,6 +23,9 @@ import org.springframework.web.util.UriComponentsBuilder;
 public class RiskAdvisoryService {
 
     private static final String OWN_RISK_ADVISORIES_API_PATH = "/api/v1/risk-advisories";
+    private static final String TOTAL_COUNT_HEADER = "X-Total-Count";
+    static final int DEFAULT_OWN_PAGE_SIZE = 100;
+    static final int MAX_OWN_PAGE_SIZE = 500;
 
     private final ApiService apiService;
 
@@ -51,9 +57,11 @@ public class RiskAdvisoryService {
     @Tool(
             name = "get_own_risk_advisories",
             description =
-                    "Get the risk advisories your organization created for itself, newest first. Only your "
-                            + "organization can see these.")
-    public List<RiskAdvisory> getOwnRiskAdvisories(
+                    "Get one page of the risk advisories your organization created for itself, newest first. "
+                            + "Only your organization can see these. totalCount is the full number of matches; "
+                            + "when hasMore is true, request the next page or narrow the filters rather than "
+                            + "presenting the list as complete.")
+    public OwnRiskAdvisoryPage getOwnRiskAdvisories(
             @ToolParam(required = false, description = "Words to find in the title and description")
                     @Nullable
                     String search,
@@ -61,7 +69,25 @@ public class RiskAdvisoryService {
                             required = false,
                             description = "Only advisories about this organization, by its id")
                     @Nullable
-                    Long orgId) {
+                    Long orgId,
+            @ToolParam(required = false, description = "Zero-based page number (default 0)")
+                    @Nullable
+                    Integer page,
+            @ToolParam(
+                            required = false,
+                            description =
+                                    "Number of advisories per page (default "
+                                            + DEFAULT_OWN_PAGE_SIZE
+                                            + ", max "
+                                            + MAX_OWN_PAGE_SIZE
+                                            + ")")
+                    @Nullable
+                    Integer size) {
+        int pageNumber = page == null || page < 0 ? 0 : page;
+        int pageSize =
+                size == null || size < 1
+                        ? DEFAULT_OWN_PAGE_SIZE
+                        : Math.min(size, MAX_OWN_PAGE_SIZE);
         UriComponentsBuilder uri = UriComponentsBuilder.fromPath(OWN_RISK_ADVISORIES_API_PATH);
         if (StringUtils.hasText(search)) {
             uri.queryParam("search", search);
@@ -69,7 +95,19 @@ public class RiskAdvisoryService {
         if (orgId != null) {
             uri.queryParam("orgId", orgId);
         }
-        return apiService.getList(uri.build().toUriString(), RiskAdvisory.class);
+        uri.queryParam("page", pageNumber).queryParam("size", pageSize);
+        ResponseEntity<List<RiskAdvisory>> response =
+                apiService.getForEntity(
+                        uri.build().toUriString(), new ParameterizedTypeReference<>() {});
+        List<RiskAdvisory> advisories = response.getBody() == null ? List.of() : response.getBody();
+        long totalCount = Long.parseLong(response.getHeaders().getFirst(TOTAL_COUNT_HEADER));
+        long offset = (long) pageNumber * pageSize;
+        return new OwnRiskAdvisoryPage(
+                totalCount,
+                pageNumber,
+                pageSize,
+                offset + advisories.size() < totalCount,
+                advisories);
     }
 
     @Tool(

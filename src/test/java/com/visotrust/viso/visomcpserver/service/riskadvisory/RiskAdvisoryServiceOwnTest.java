@@ -10,6 +10,7 @@ import static org.springframework.test.web.client.response.MockRestResponseCreat
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
 import com.visotrust.viso.visomcpserver.config.ApiClientConfig;
+import com.visotrust.viso.visomcpserver.model.riskadvisory.OwnRiskAdvisoryPage;
 import com.visotrust.viso.visomcpserver.model.riskadvisory.OwnRiskAdvisoryRequest;
 import com.visotrust.viso.visomcpserver.model.riskadvisory.OwnRiskAdvisoryType;
 import com.visotrust.viso.visomcpserver.model.riskadvisory.RiskAdvisory;
@@ -55,19 +56,44 @@ class RiskAdvisoryServiceOwnTest {
     }
 
     @Test
-    void listsWithOnlyTheFiltersGiven() {
-        server.expect(requestTo(BASE_URL + "/api/v1/risk-advisories?search=data%20breach&orgId=42"))
+    void listsAPageWithOnlyTheFiltersGiven() {
+        server.expect(
+                        requestTo(
+                                BASE_URL
+                                        + "/api/v1/risk-advisories?search=data%20breach&orgId=42&page=0&size=100"))
                 .andExpect(method(HttpMethod.GET))
                 .andExpect(header("Authorization", "Bearer " + CALLER_JWT))
-                .andRespond(withSuccess("[" + ADVISORY_JSON + "]", MediaType.APPLICATION_JSON));
-        server.expect(requestTo(BASE_URL + "/api/v1/risk-advisories"))
+                .andRespond(
+                        withSuccess("[" + ADVISORY_JSON + "]", MediaType.APPLICATION_JSON)
+                                .header("X-Total-Count", "1"));
+        server.expect(requestTo(BASE_URL + "/api/v1/risk-advisories?page=0&size=100"))
                 .andExpect(method(HttpMethod.GET))
-                .andRespond(withSuccess("[]", MediaType.APPLICATION_JSON));
+                .andRespond(
+                        withSuccess("[]", MediaType.APPLICATION_JSON).header("X-Total-Count", "0"));
 
-        // ApiService.getList hands back each element as a map, like every list tool's; MCP
-        // serializes it to JSON.
-        assertThat(service.getOwnRiskAdvisories("data breach", 42L)).hasSize(1);
-        assertThat(service.getOwnRiskAdvisories(" ", null)).isEmpty();
+        OwnRiskAdvisoryPage filtered = service.getOwnRiskAdvisories("data breach", 42L, null, null);
+        assertThat(filtered.totalCount()).isEqualTo(1);
+        assertThat(filtered.hasMore()).isFalse();
+        assertThat(filtered.advisories())
+                .extracting(RiskAdvisory::title)
+                .containsExactly("Breach at Acme");
+        assertThat(service.getOwnRiskAdvisories(" ", null, null, null).advisories()).isEmpty();
+        server.verify();
+    }
+
+    @Test
+    void saysWhenMorePagesFollow_andCapsThePageSize() {
+        server.expect(requestTo(BASE_URL + "/api/v1/risk-advisories?page=1&size=500"))
+                .andExpect(method(HttpMethod.GET))
+                .andRespond(
+                        withSuccess("[" + ADVISORY_JSON + "]", MediaType.APPLICATION_JSON)
+                                .header("X-Total-Count", "1200"));
+
+        OwnRiskAdvisoryPage page = service.getOwnRiskAdvisories(null, null, 1, 10_000);
+        assertThat(page.page()).isEqualTo(1);
+        assertThat(page.size()).isEqualTo(500);
+        assertThat(page.totalCount()).isEqualTo(1200);
+        assertThat(page.hasMore()).isTrue();
         server.verify();
     }
 
