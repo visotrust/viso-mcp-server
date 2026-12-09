@@ -1,8 +1,10 @@
 /* Copyright (c) 2025 VISO TRUST */
 package com.visotrust.viso.visomcpserver.service.riskadvisory;
 
+import com.visotrust.viso.visomcpserver.model.riskadvisory.OwnRiskAdvisoryChanges;
 import com.visotrust.viso.visomcpserver.model.riskadvisory.OwnRiskAdvisoryPage;
 import com.visotrust.viso.visomcpserver.model.riskadvisory.OwnRiskAdvisoryRequest;
+import com.visotrust.viso.visomcpserver.model.riskadvisory.OwnRiskAdvisoryType;
 import com.visotrust.viso.visomcpserver.model.riskadvisory.RiskAdvisory;
 import com.visotrust.viso.visomcpserver.service.ApiService;
 import jakarta.annotation.Nullable;
@@ -131,13 +133,71 @@ public class RiskAdvisoryService {
     @Tool(
             name = "update_own_risk_advisory",
             description =
-                    "Replace a risk advisory your organization created. Every field is replaced with the "
-                            + "request; optional fields left out are cleared. orgId can't change: to cover another "
-                            + "organization, create a new advisory.")
+                    "Change a risk advisory your organization created. Give only the fields to change: any "
+                            + "left out, or empty, keep their current value. To remove the description or "
+                            + "remediation, set clearDescription or clearRemediation. The organization it is about "
+                            + "can't change: to cover another organization, create a new advisory.")
     public RiskAdvisory updateOwnRiskAdvisory(
             @ToolParam(description = "The id of the risk advisory") UUID id,
-            @Valid OwnRiskAdvisoryRequest request) {
-        return apiService.put(OWN_RISK_ADVISORIES_API_PATH + "/" + id, request, RiskAdvisory.class);
+            @Valid OwnRiskAdvisoryChanges changes) {
+        RiskAdvisory current = getOwnRiskAdvisory(id);
+        return apiService.put(
+                OWN_RISK_ADVISORIES_API_PATH + "/" + id,
+                withChanges(current, changes),
+                RiskAdvisory.class);
+    }
+
+    /**
+     * The full request the Client API's PUT replaces the advisory with: its current values, with
+     * the changes applied. A model asked to change one field would otherwise have to send every
+     * other one back unchanged.
+     */
+    static OwnRiskAdvisoryRequest withChanges(
+            RiskAdvisory current, OwnRiskAdvisoryChanges changes) {
+        OwnRiskAdvisoryType type =
+                changes.type() != null
+                        ? changes.type()
+                        : OwnRiskAdvisoryType.valueOf(current.type());
+        return new OwnRiskAdvisoryRequest(
+                current.vendorOrgId(),
+                type,
+                changedOr(changes.title(), current.title()),
+                changedOrCleared(
+                        changes.description(),
+                        changes.clearDescription(),
+                        current.description(),
+                        "description"),
+                changes.publishedDate() != null ? changes.publishedDate() : current.publishedDate(),
+                changes.material() != null
+                        ? changes.material()
+                        : type == OwnRiskAdvisoryType.SECURITY && current.material(),
+                changedOr(changes.url(), current.url()),
+                changedOrCleared(
+                        changes.remediation(),
+                        changes.clearRemediation(),
+                        current.remediation(),
+                        "remediation"));
+    }
+
+    private static String changedOr(@Nullable String change, String current) {
+        return StringUtils.hasText(change) ? change : current;
+    }
+
+    @Nullable
+    private static String changedOrCleared(
+            @Nullable String change,
+            @Nullable Boolean clear,
+            @Nullable String current,
+            String field) {
+        boolean clearIt = Boolean.TRUE.equals(clear);
+        if (clearIt && StringUtils.hasText(change)) {
+            throw new IllegalArgumentException(
+                    "Either give a new " + field + " or clear it, not both.");
+        }
+        if (clearIt) {
+            return null;
+        }
+        return StringUtils.hasText(change) ? change : current;
     }
 
     @Tool(

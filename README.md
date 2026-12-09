@@ -689,9 +689,13 @@ Returns the advisory, or a not-found error for one your organization didn't crea
 
 Returns the created advisory.
 
-#### `update_own_risk_advisory` - Replace one of your organization's own risk advisories
+#### `update_own_risk_advisory` - Change one of your organization's own risk advisories
 - id: Risk advisory ID (UUID, required)
-- request: Same fields as `create_own_risk_advisory`. Optional fields left out are cleared. `orgId` must stay the same: an advisory can't be moved to another organization.
+- changes: Only the fields to change (object, required). A field left out, or given as an empty string, keeps its current value.
+  - type, title, description, publishedDate, material, url, remediation: As for `create_own_risk_advisory`, all optional. Changing `type` away from `SECURITY` makes the advisory not material unless `material` is given.
+  - clearDescription, clearRemediation: `true` to remove the description or remediation (boolean, optional). Giving a new value together with its clear flag is refused.
+
+The organization an advisory is about can't change: to cover another organization, create a new advisory. The tool reads the advisory and sends the Client API's full replacement itself, so another change saved between the two is overwritten.
 
 Returns the updated advisory.
 
