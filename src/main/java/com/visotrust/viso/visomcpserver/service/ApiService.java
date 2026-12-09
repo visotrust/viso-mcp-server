@@ -6,7 +6,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
-import org.springframework.core.ResolvableType;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -76,13 +75,21 @@ public class ApiService {
         return response.getBody();
     }
 
+    public <R> R get(String path, ParameterizedTypeReference<R> responseType) {
+        HttpEntity<?> entity = new HttpEntity<>(createHeaders());
+        ResponseEntity<R> response =
+                restTemplate.exchange(baseUrl + path, HttpMethod.GET, entity, responseType);
+        return response.getBody();
+    }
+
     public <T> List<T> getList(String path, Class<T> elementType) {
         HttpEntity<?> entity = new HttpEntity<>(createHeaders());
-        ParameterizedTypeReference<List<T>> listType =
-                ParameterizedTypeReference.forType(
-                        ResolvableType.forClassWithGenerics(List.class, elementType).getType());
         ResponseEntity<List<T>> response =
-                restTemplate.exchange(baseUrl + path, HttpMethod.GET, entity, listType);
+                restTemplate.exchange(
+                        baseUrl + path,
+                        HttpMethod.GET,
+                        entity,
+                        new ParameterizedTypeReference<>() {});
         return response.getBody();
     }
 

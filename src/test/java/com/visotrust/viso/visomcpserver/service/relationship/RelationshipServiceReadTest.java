@@ -16,6 +16,7 @@ import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.ai.tool.execution.DefaultToolCallResultConverter;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.client.MockRestServiceServer;
@@ -67,6 +68,32 @@ class RelationshipServiceReadTest {
         assertThat(relationship.riskAcceptedBy().businessUnit()).isEqualTo("Security");
         assertThat(relationship.riskAcceptedDate().toInstant())
                 .isEqualTo(Instant.parse("2026-03-04T15:30:00Z"));
+    }
+
+    @Test
+    void listsRelationshipsWithEveryFieldTheApiReturns() {
+        respondTo(
+                "/api/v1/relationships",
+                """
+                [
+                  {
+                    "id": 7,
+                    "name": "Acme",
+                    "externalId": "ACME-01",
+                    "assessmentLead": {"email": "lead@example.test"},
+                    "dimensionCoverage": {"covered": 3}
+                  }
+                ]
+                """);
+
+        String toolResult =
+                new DefaultToolCallResultConverter()
+                        .convert(service.getAllRelationships(), List.class);
+
+        assertThat(toolResult)
+                .contains("\"externalId\":\"ACME-01\"")
+                .contains("\"assessmentLead\":{\"email\":\"lead@example.test\"}")
+                .contains("\"dimensionCoverage\":{\"covered\":3}");
     }
 
     @Test

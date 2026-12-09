@@ -293,8 +293,9 @@ public class RelationshipService {
                             + "An archived relationship has none.")
     public List<NthParty> getRelationshipNthParties(
             @ToolParam(description = "The id of the relationship") Long id) {
-        return apiService.getList(
-                String.format("%s/%d/nth-parties", RELATIONSHIPS_API_PATH, id), NthParty.class);
+        return apiService.get(
+                String.format("%s/%d/nth-parties", RELATIONSHIPS_API_PATH, id),
+                new ParameterizedTypeReference<List<NthParty>>() {});
     }
 
     @Tool(name = "archive_relationship", description = "Archive a relationship.")
