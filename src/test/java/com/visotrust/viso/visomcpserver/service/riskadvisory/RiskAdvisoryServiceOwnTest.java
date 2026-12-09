@@ -91,6 +91,25 @@ class RiskAdvisoryServiceOwnTest {
         server.verify();
     }
 
+    /**
+     * Free text reaches the API as typed: no character in it can add, cut off or break a parameter.
+     */
+    @Test
+    void sendsTheSearchExactlyAsTyped() {
+        server.expect(
+                        requestTo(
+                                BASE_URL
+                                        + "/api/v1/risk-advisories?search=AT%26T%20%2B%20%231%20%7Bx%7D%20100%25&orgId=42&page=2&size=10"))
+                .andExpect(method(HttpMethod.GET))
+                .andRespond(
+                        withSuccess("[]", MediaType.APPLICATION_JSON).header("X-Total-Count", "0"));
+
+        OwnRiskAdvisoryPage page = service.getOwnRiskAdvisories("AT&T + #1 {x} 100%", 42L, 2, 10);
+
+        assertThat(page.page()).isEqualTo(2);
+        server.verify();
+    }
+
     @Test
     void saysWhenMorePagesFollow_andCapsThePageSize() {
         server.expect(requestTo(BASE_URL + "/api/v1/risk-advisories?page=1&size=500"))

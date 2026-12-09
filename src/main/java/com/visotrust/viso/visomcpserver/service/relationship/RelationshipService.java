@@ -2,6 +2,7 @@
 package com.visotrust.viso.visomcpserver.service.relationship;
 
 import com.visotrust.viso.visomcpserver.model.assessment.Assessment;
+import com.visotrust.viso.visomcpserver.model.common.Paging;
 import com.visotrust.viso.visomcpserver.model.detection.ControlDomainType;
 import com.visotrust.viso.visomcpserver.model.detection.DetectionType;
 import com.visotrust.viso.visomcpserver.model.detection.DetectionsResponse;
@@ -15,6 +16,8 @@ import org.springframework.ai.tool.annotation.ToolParam;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.util.MultiValueMap;
 import org.springframework.util.StringUtils;
 import org.springframework.web.util.UriComponentsBuilder;
 
@@ -24,7 +27,6 @@ public class RelationshipService {
     private static final String RELATIONSHIPS_API_PATH = "/api/v1/relationships";
     private static final String THIRD_PARTY_CONTACT_API_PATH = "/api/v1/third-party-contact";
     private static final String TAGS_API_PATH = "/api/v1/tags";
-    private static final String TOTAL_COUNT_HEADER = "X-Total-Count";
     static final int DEFAULT_SEARCH_PAGE_SIZE = 100;
     static final int MAX_SEARCH_PAGE_SIZE = 500;
     private final ApiService apiService;
@@ -128,32 +130,19 @@ public class RelationshipService {
                                             + "Supported properties: name, externalId, score, createdDate, onboardedDate, recertificationDate.")
                     @Nullable
                     List<String> sort) {
-        int pageNumber = page == null || page < 0 ? 0 : page;
-        int pageSize =
-                size == null || size < 1
-                        ? DEFAULT_SEARCH_PAGE_SIZE
-                        : Math.min(size, MAX_SEARCH_PAGE_SIZE);
-        UriComponentsBuilder uri =
-                UriComponentsBuilder.fromPath(RELATIONSHIPS_API_PATH + "/search")
-                        .queryParam("page", pageNumber)
-                        .queryParam("size", pageSize);
+        Paging paging = Paging.of(page, size, DEFAULT_SEARCH_PAGE_SIZE, MAX_SEARCH_PAGE_SIZE);
+        MultiValueMap<String, String> queryParams = new LinkedMultiValueMap<>();
+        paging.addTo(queryParams);
         if (sort != null) {
-            sort.stream().filter(StringUtils::hasText).forEach(s -> uri.queryParam("sort", s));
+            sort.stream().filter(StringUtils::hasText).forEach(s -> queryParams.add("sort", s));
         }
         ResponseEntity<List<Relationship>> response =
                 apiService.postForEntity(
-                        uri.build().toUriString(),
+                        RELATIONSHIPS_API_PATH + "/search",
+                        queryParams,
                         request == null ? Map.of() : request,
                         new ParameterizedTypeReference<>() {});
-        List<Relationship> relationships = response.getBody();
-        long totalCount = Long.parseLong(response.getHeaders().getFirst(TOTAL_COUNT_HEADER));
-        long offset = (long) pageNumber * pageSize;
-        return new RelationshipSearchResult(
-                totalCount,
-                pageNumber,
-                pageSize,
-                offset + relationships.size() < totalCount,
-                relationships);
+        return new RelationshipSearchResult(paging.read(response));
     }
 
     @Tool(

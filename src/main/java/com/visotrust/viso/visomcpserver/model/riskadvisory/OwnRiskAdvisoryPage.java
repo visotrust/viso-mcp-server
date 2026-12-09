@@ -1,6 +1,7 @@
 /* Copyright (c) 2025 VISO TRUST */
 package com.visotrust.viso.visomcpserver.model.riskadvisory;
 
+import com.visotrust.viso.visomcpserver.model.common.Paging;
 import java.util.List;
 
 /**
@@ -12,4 +13,9 @@ import java.util.List;
  * @param hasMore true when more matching advisories exist beyond this page
  */
 public record OwnRiskAdvisoryPage(
-        long totalCount, int page, int size, boolean hasMore, List<RiskAdvisory> advisories) {}
+        long totalCount, int page, int size, boolean hasMore, List<RiskAdvisory> advisories) {
+
+    public OwnRiskAdvisoryPage(Paging.Result<RiskAdvisory> result) {
+        this(result.totalCount(), result.page(), result.size(), result.hasMore(), result.items());
+    }
+}

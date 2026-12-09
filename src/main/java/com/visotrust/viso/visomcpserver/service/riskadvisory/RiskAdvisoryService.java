@@ -1,6 +1,7 @@
 /* Copyright (c) 2025 VISO TRUST */
 package com.visotrust.viso.visomcpserver.service.riskadvisory;
 
+import com.visotrust.viso.visomcpserver.model.common.Paging;
 import com.visotrust.viso.visomcpserver.model.riskadvisory.OwnRiskAdvisoryChanges;
 import com.visotrust.viso.visomcpserver.model.riskadvisory.OwnRiskAdvisoryPage;
 import com.visotrust.viso.visomcpserver.model.riskadvisory.OwnRiskAdvisoryRequest;
@@ -16,16 +17,16 @@ import org.springframework.ai.tool.annotation.ToolParam;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.util.MultiValueMap;
 import org.springframework.util.StringUtils;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.util.UriComponentsBuilder;
 
 @Validated
 @Service
 public class RiskAdvisoryService {
 
     private static final String OWN_RISK_ADVISORIES_API_PATH = "/api/v1/risk-advisories";
-    private static final String TOTAL_COUNT_HEADER = "X-Total-Count";
     static final int DEFAULT_OWN_PAGE_SIZE = 100;
     static final int MAX_OWN_PAGE_SIZE = 500;
 
@@ -85,31 +86,21 @@ public class RiskAdvisoryService {
                                             + ")")
                     @Nullable
                     Integer size) {
-        int pageNumber = page == null || page < 0 ? 0 : page;
-        int pageSize =
-                size == null || size < 1
-                        ? DEFAULT_OWN_PAGE_SIZE
-                        : Math.min(size, MAX_OWN_PAGE_SIZE);
-        UriComponentsBuilder uri = UriComponentsBuilder.fromPath(OWN_RISK_ADVISORIES_API_PATH);
+        Paging paging = Paging.of(page, size, DEFAULT_OWN_PAGE_SIZE, MAX_OWN_PAGE_SIZE);
+        MultiValueMap<String, String> queryParams = new LinkedMultiValueMap<>();
         if (StringUtils.hasText(search)) {
-            uri.queryParam("search", search);
+            queryParams.add("search", search);
         }
         if (orgId != null) {
-            uri.queryParam("orgId", orgId);
+            queryParams.add("orgId", orgId.toString());
         }
-        uri.queryParam("page", pageNumber).queryParam("size", pageSize);
+        paging.addTo(queryParams);
         ResponseEntity<List<RiskAdvisory>> response =
                 apiService.getForEntity(
-                        uri.build().toUriString(), new ParameterizedTypeReference<>() {});
-        List<RiskAdvisory> advisories = response.getBody() == null ? List.of() : response.getBody();
-        long totalCount = Long.parseLong(response.getHeaders().getFirst(TOTAL_COUNT_HEADER));
-        long offset = (long) pageNumber * pageSize;
-        return new OwnRiskAdvisoryPage(
-                totalCount,
-                pageNumber,
-                pageSize,
-                offset + advisories.size() < totalCount,
-                advisories);
+                        OWN_RISK_ADVISORIES_API_PATH,
+                        queryParams,
+                        new ParameterizedTypeReference<>() {});
+        return new OwnRiskAdvisoryPage(paging.read(response));
     }
 
     @Tool(
