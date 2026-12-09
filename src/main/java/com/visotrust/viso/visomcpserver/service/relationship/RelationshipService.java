@@ -6,6 +6,7 @@ import com.visotrust.viso.visomcpserver.model.common.Paging;
 import com.visotrust.viso.visomcpserver.model.detection.ControlDomainType;
 import com.visotrust.viso.visomcpserver.model.detection.DetectionType;
 import com.visotrust.viso.visomcpserver.model.detection.DetectionsResponse;
+import com.visotrust.viso.visomcpserver.model.nthparty.NthParty;
 import com.visotrust.viso.visomcpserver.model.relationship.*;
 import com.visotrust.viso.visomcpserver.service.ApiService;
 import jakarta.annotation.Nullable;
@@ -38,7 +39,7 @@ public class RelationshipService {
     @Tool(
             name = "get_all_relationships",
             description =
-                    "Get a list of all relationships and their assessment details. Returns information about third-party vendors including their assessment status, risk levels, and contact details.")
+                    "Get a list of all relationships and their assessment details. Returns information about third-party vendors including their assessment status, risk levels, risk acceptance (status, and who accepted it and when), and contact details.")
     public List<Relationship> getAllRelationships() {
         return apiService.getList(RELATIONSHIPS_API_PATH, Relationship.class);
     }
@@ -46,7 +47,7 @@ public class RelationshipService {
     @Tool(
             name = "get_relationship_by_id",
             description =
-                    "Get a specific relationship and its assessment details by ID. Returns detailed information about a third-party vendor including assessment status, risk levels, and contact details.")
+                    "Get a specific relationship and its assessment details by ID. Returns detailed information about a third-party vendor including assessment status, risk levels, risk acceptance (status, and who accepted it and when), and contact details.")
     public Relationship getRelationshipById(
             @ToolParam(description = "The id of the relationship") Long id) {
         return apiService.get(RELATIONSHIPS_API_PATH + "/" + id, Relationship.class);
@@ -270,6 +271,20 @@ public class RelationshipService {
             uri.queryParam("size", size);
         }
         return apiService.get(uri.build().toUriString(), DetectionsResponse.class);
+    }
+
+    @Tool(
+            name = "get_relationship_nth_parties",
+            description =
+                    "Get the Nth parties of a relationship: the organizations its vendor depends on, such as "
+                            + "subservice organizations, auditors and artifact vendors, found in the evidence of the "
+                            + "relationship's active artifacts, one entry per organization ordered by name. "
+                            + "An archived relationship has none.")
+    public List<NthParty> getRelationshipNthParties(
+            @ToolParam(description = "The id of the relationship") Long id) {
+        return apiService.get(
+                String.format("%s/%d/nth-parties", RELATIONSHIPS_API_PATH, id),
+                new ParameterizedTypeReference<List<NthParty>>() {});
     }
 
     @Tool(name = "archive_relationship", description = "Archive a relationship.")

@@ -9,6 +9,10 @@ import com.visotrust.viso.visomcpserver.model.datatype.SlimDataTypeView;
 import java.time.ZonedDateTime;
 import java.util.List;
 
+/**
+ * @param riskAcceptedBy null unless riskAcceptanceStatus is RISK_ACCEPTED
+ * @param riskAcceptedDate null unless riskAcceptanceStatus is RISK_ACCEPTED
+ */
 public record Relationship(
         Long id,
         String name,
@@ -31,4 +35,7 @@ public record Relationship(
         List<String> tags,
         String tier,
         List<ComplianceStandard> complianceStandards,
-        Assessment latestAssessment) {}
+        Assessment latestAssessment,
+        RiskAcceptanceStatus riskAcceptanceStatus,
+        VisoUser riskAcceptedBy,
+        ZonedDateTime riskAcceptedDate) {}

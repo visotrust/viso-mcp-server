@@ -405,6 +405,8 @@ Returns basic vendor metadata (name, homepage, description, favicon, known domai
 
 ### Relationships
 
+Every tool that returns a relationship includes its `riskAcceptanceStatus`, plus `riskAcceptedBy` (the user who accepted the risk) and `riskAcceptedDate`; those two are null unless `riskAcceptanceStatus` is `RISK_ACCEPTED`.
+
 #### `get_all_relationships` - Get a list of all relationships and their assessment details
 No parameters required.
 
@@ -529,6 +531,11 @@ Returns the updated relationship.
 - size: Detections per page, 1 to 500 (number, optional, default 100)
 
 Returns one page of detections; read on while `nextAfterId` is not null.
+
+#### `get_relationship_nth_parties` - Get the Nth parties of a relationship
+- id: Relationship ID (number, required)
+
+Returns the organizations the relationship's vendor depends on (subservice organizations, auditors and artifact vendors found in the evidence of its active artifacts), each with `orgId`, `name` and `homepage`, ordered by name. An archived relationship returns an empty list.
 
 #### `get_risk_advisories_by_relationship` - Get risk advisories for a relationship's vendor
 - id: Relationship ID (number, required)
