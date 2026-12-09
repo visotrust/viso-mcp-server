@@ -1,6 +1,7 @@
 /* Copyright (c) 2025 VISO TRUST */
 package com.visotrust.viso.visomcpserver.model.relationship;
 
+import com.visotrust.viso.visomcpserver.model.common.Paging;
 import java.util.List;
 
 /**
@@ -12,4 +13,9 @@ import java.util.List;
  * @param hasMore true when more matching relationships exist beyond this page
  */
 public record RelationshipSearchResult(
-        long totalCount, int page, int size, boolean hasMore, List<Relationship> relationships) {}
+        long totalCount, int page, int size, boolean hasMore, List<Relationship> relationships) {
+
+    public RelationshipSearchResult(Paging.Result<Relationship> result) {
+        this(result.totalCount(), result.page(), result.size(), result.hasMore(), result.items());
+    }
+}

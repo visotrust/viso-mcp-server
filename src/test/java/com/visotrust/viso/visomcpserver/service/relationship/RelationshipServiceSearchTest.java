@@ -20,6 +20,8 @@ import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.util.MultiValueMap;
 
 class RelationshipServiceSearchTest {
 
@@ -42,7 +44,8 @@ class RelationshipServiceSearchTest {
 
         verify(apiService)
                 .postForEntity(
-                        eq("/api/v1/relationships/search?page=1&size=2&sort=createdDate,desc"),
+                        eq("/api/v1/relationships/search"),
+                        eq(query("1", "2", "createdDate,desc")),
                         eq(input),
                         any(ParameterizedTypeReference.class));
         assertThat(result.totalCount()).isEqualTo(5);
@@ -70,7 +73,8 @@ class RelationshipServiceSearchTest {
 
         verify(apiService)
                 .postForEntity(
-                        eq("/api/v1/relationships/search?page=0&size=500"),
+                        eq("/api/v1/relationships/search"),
+                        eq(query("0", "500")),
                         any(),
                         any(ParameterizedTypeReference.class));
     }
@@ -83,7 +87,8 @@ class RelationshipServiceSearchTest {
 
         verify(apiService)
                 .postForEntity(
-                        eq("/api/v1/relationships/search?page=0&size=100"),
+                        eq("/api/v1/relationships/search"),
+                        eq(query("0", "100")),
                         eq(Map.of()),
                         any(ParameterizedTypeReference.class));
         assertThat(result.totalCount()).isZero();
@@ -94,8 +99,18 @@ class RelationshipServiceSearchTest {
     private void stubResponse(List<Relationship> body, String totalCount) {
         HttpHeaders headers = new HttpHeaders();
         headers.add("X-Total-Count", totalCount);
-        when(apiService.postForEntity(any(), any(), any(ParameterizedTypeReference.class)))
+        when(apiService.postForEntity(any(), any(), any(), any(ParameterizedTypeReference.class)))
                 .thenReturn(new ResponseEntity<>(body, headers, HttpStatus.OK));
+    }
+
+    private static MultiValueMap<String, String> query(String page, String size, String... sorts) {
+        MultiValueMap<String, String> query = new LinkedMultiValueMap<>();
+        query.add("page", page);
+        query.add("size", size);
+        for (String sort : sorts) {
+            query.add("sort", sort);
+        }
+        return query;
     }
 
     private static Relationship relationship() {

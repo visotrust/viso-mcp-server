@@ -33,7 +33,7 @@ public class AuditLogService {
     @Tool(
             name = "get_audit_log_events",
             description =
-                    "Get filtered audit log events (user, org, assessment, and relationship events) for your organization in the time frame. Filter by eventTypes. Response items are polymorphic JSON; each has at least `auditEventType` and `dateTime`.")
+                    "Get filtered audit log events (user, org, assessment, relationship and own risk advisory events) for your organization in the time frame. Filter by eventTypes. Response items are polymorphic JSON; each has at least `auditEventType` and `dateTime`.")
     public List<JsonNode> getAuditLogEvents(AuditLogRequest request) {
         return apiService.post(EVENTS_API_PATH, request, new ParameterizedTypeReference<>() {});
     }

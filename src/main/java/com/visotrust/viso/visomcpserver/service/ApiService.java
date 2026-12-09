@@ -1,7 +1,10 @@
 /* Copyright (c) 2025 VISO TRUST */
 package com.visotrust.viso.visomcpserver.service;
 
+import java.net.URI;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -16,6 +19,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestTemplate;
+import org.springframework.web.util.UriComponentsBuilder;
 
 @Service
 public class ApiService {
@@ -84,6 +88,50 @@ public class ApiService {
                         entity,
                         new ParameterizedTypeReference<>() {});
         return response.getBody();
+    }
+
+    /**
+     * GET with query parameters, returning the full response, for endpoints that report paging in
+     * headers.
+     */
+    public <R> ResponseEntity<R> getForEntity(
+            String path,
+            MultiValueMap<String, String> queryParams,
+            ParameterizedTypeReference<R> responseType) {
+        HttpEntity<?> entity = new HttpEntity<>(createHeaders());
+        return restTemplate.exchange(uri(path, queryParams), HttpMethod.GET, entity, responseType);
+    }
+
+    /**
+     * POST with query parameters, returning the full response, for endpoints that report paging in
+     * headers.
+     */
+    public <T, R> ResponseEntity<R> postForEntity(
+            String path,
+            MultiValueMap<String, String> queryParams,
+            T request,
+            ParameterizedTypeReference<R> responseType) {
+        HttpEntity<T> entity = new HttpEntity<>(request, createHeaders());
+        return restTemplate.exchange(uri(path, queryParams), HttpMethod.POST, entity, responseType);
+    }
+
+    /**
+     * The API URL for the path, with every query parameter value encoded in full, so free text such
+     * as {@code AT&T}, {@code +}, {@code #} or {@code {x}} reaches the API as typed. A {@link URI}
+     * is sent as it is, where a string would be parsed again as a URI template.
+     */
+    URI uri(String path, MultiValueMap<String, String> queryParams) {
+        UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(baseUrl + path);
+        Map<String, String> values = new HashMap<>();
+        queryParams.forEach(
+                (name, nameValues) ->
+                        nameValues.forEach(
+                                value -> {
+                                    String variable = "v" + values.size();
+                                    values.put(variable, value);
+                                    builder.queryParam(name, "{" + variable + "}");
+                                }));
+        return builder.encode().buildAndExpand(values).toUri();
     }
 
     public <T, R> R post(String path, T request, Class<R> responseType) {
