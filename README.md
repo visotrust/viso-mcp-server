@@ -661,7 +661,7 @@ Returns the same advisories as `get_risk_advisories_by_vendor`, for the relation
 
 #### Your organization's own risk advisories
 
-Your organization can create risk advisories that only it can see. They appear alongside VISO TRUST's advisories in your lists, including the two tools above, and nobody else sees them, including the organization they are about. Org admins and org users can create, update and delete them; read-only users can only read them.
+Your organization can create risk advisories that only it can see. They appear alongside VISO TRUST's advisories in your lists, including the two tools above, and nobody else sees them, including the organization they are about. Anyone in your organization can read them in the VISO TRUST app, but only program managers and program admins can create, update or delete them. Those are also the only roles that can create an API token for this server. A token whose owner has since become a contributor or viewer can still read them, but its changes are refused.
 
 #### `get_own_risk_advisories` - Get the risk advisories your organization created
 - search: Words to find in the title and description (string, optional)
@@ -681,11 +681,11 @@ Returns the advisory, or a not-found error for one your organization didn't crea
   - orgId: The organization the advisory is about: a vendor in the VISO TRUST directory, one of your own custom organizations, or one you have a relationship with (number, required). Any other organization reads as not found. It can't be changed later; to cover another organization, create a new advisory.
   - type: Kind of risk (string enum: `SECURITY`, `COMPLIANCE`, `SEC_8K`, `LEGAL`, `GEOPOLITICAL`, `FINANCIAL` or `OPERATIONAL`, required). `VULNERABILITY` advisories can't be created this way.
   - title: Short title, at most 125 characters (string, required)
-  - description: What happened and why it matters, as HTML (string, optional). Only a safe subset of tags is kept (no scripts, images or event handlers), and the text comes back HTML-encoded, so use `<br>` or `<p>` for line breaks.
+  - description: What happened and why it matters, as HTML, at most 50,000 characters (string, optional). Only a safe subset of tags is kept (no scripts, images or event handlers), and the text comes back HTML-encoded, so use `<br>` or `<p>` for line breaks.
   - publishedDate: When it was published, as `YYYY-MM-DD`; not in the future (string, required)
   - material: Whether it is a material security incident; only a `SECURITY` advisory can be material (boolean, required)
-  - url: The http(s) URL the information comes from (string, required). Your organization can't have two advisories about the same organization from the same URL.
-  - remediation: What to do about it, as HTML (string, optional), kept and returned the same way as `description`.
+  - url: The http(s) URL the information comes from, at most 2048 characters (string, required). Your organization can't have two advisories about the same organization from the same URL.
+  - remediation: What to do about it, as HTML, at most 50,000 characters (string, optional), kept and returned the same way as `description`.
 
 Returns the created advisory.
 

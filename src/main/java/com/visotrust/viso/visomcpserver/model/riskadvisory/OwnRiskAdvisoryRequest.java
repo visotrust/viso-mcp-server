@@ -27,9 +27,11 @@ public record OwnRiskAdvisoryRequest(
         @ToolParam(
                         required = false,
                         description =
-                                "What happened and why it matters, as HTML. Only a safe subset of tags is kept, "
-                                        + "and it comes back HTML-encoded; use <br> or <p> for line breaks.")
+                                "What happened and why it matters, as HTML, at most 50,000 characters. Only a "
+                                        + "safe subset of tags is kept, and it comes back HTML-encoded; use <br> or "
+                                        + "<p> for line breaks.")
                 @Nullable
+                @Size(max = 50_000)
                 String description,
         @ToolParam(description = "When it was published, as YYYY-MM-DD; not in the future") @NotNull
                 LocalDate publishedDate,
@@ -38,11 +40,18 @@ public record OwnRiskAdvisoryRequest(
                                 "Whether it is a material security incident. Only a SECURITY advisory can be "
                                         + "material.")
                 boolean material,
-        @ToolParam(description = "The http(s) URL the information comes from") @NotBlank String url,
+        @ToolParam(
+                        description =
+                                "The http(s) URL the information comes from, at most 2048 characters")
+                @NotBlank
+                @Size(max = 2048)
+                String url,
         @ToolParam(
                         required = false,
                         description =
-                                "What to do about it, as HTML. Only a safe subset of tags is kept, and it comes "
-                                        + "back HTML-encoded; use <br> or <p> for line breaks.")
+                                "What to do about it, as HTML, at most 50,000 characters. Only a safe subset of "
+                                        + "tags is kept, and it comes back HTML-encoded; use <br> or <p> for line "
+                                        + "breaks.")
                 @Nullable
+                @Size(max = 50_000)
                 String remediation) {}

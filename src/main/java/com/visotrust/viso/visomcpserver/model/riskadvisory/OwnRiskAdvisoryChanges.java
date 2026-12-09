@@ -21,9 +21,11 @@ public record OwnRiskAdvisoryChanges(
         @ToolParam(
                         required = false,
                         description =
-                                "A new description, as HTML. Only a safe subset of tags is kept, and it comes "
-                                        + "back HTML-encoded; use <br> or <p> for line breaks.")
+                                "A new description, as HTML, at most 50,000 characters. Only a safe subset of "
+                                        + "tags is kept, and it comes back HTML-encoded; use <br> or <p> for line "
+                                        + "breaks.")
                 @Nullable
+                @Size(max = 50_000)
                 String description,
         @ToolParam(
                         required = false,
@@ -44,14 +46,20 @@ public record OwnRiskAdvisoryChanges(
                                         + "away from SECURITY makes it not material.")
                 @Nullable
                 Boolean material,
-        @ToolParam(required = false, description = "A new http(s) URL the information comes from")
+        @ToolParam(
+                        required = false,
+                        description =
+                                "A new http(s) URL the information comes from, at most 2048 characters")
                 @Nullable
+                @Size(max = 2048)
                 String url,
         @ToolParam(
                         required = false,
                         description =
-                                "A new remediation, as HTML, kept and returned the same way as the description.")
+                                "A new remediation, as HTML, at most 50,000 characters, kept and returned the "
+                                        + "same way as the description.")
                 @Nullable
+                @Size(max = 50_000)
                 String remediation,
         @ToolParam(
                         required = false,
