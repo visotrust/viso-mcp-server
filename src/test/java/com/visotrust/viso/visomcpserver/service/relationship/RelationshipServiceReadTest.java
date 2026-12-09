@@ -2,7 +2,6 @@
 package com.visotrust.viso.visomcpserver.service.relationship;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.tuple;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.method;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
@@ -84,10 +83,9 @@ class RelationshipServiceReadTest {
         List<NthParty> nthParties = service.getRelationshipNthParties(7L);
 
         assertThat(nthParties)
-                .extracting("name", "homepage")
                 .containsExactly(
-                        tuple("Amazon Web Services", "https://aws.amazon.com"),
-                        tuple("Schellman", null));
+                        new NthParty(21L, "Amazon Web Services", "https://aws.amazon.com"),
+                        new NthParty(34L, "Schellman", null));
     }
 
     private void respondTo(String path, String json) {
