@@ -424,7 +424,7 @@ Returns a list of assessments associated with the specified relationship.
 
 #### `create_relationship` - Create a new relationship with a third-party vendor
 - name: Name of the relationship/vendor (string, required)
-- homepage: Homepage URL of the vendor; leave it out when the third party has no website (string, optional)
+- homepage: Homepage URL of the vendor; give it whenever the vendor has a website, and leave it out only when the third party has none (string, optional)
 - businessOwnerEmail: Email address of the business owner (string, required)
 - businessOwnerFirstName: First name of the business owner (string, optional)
 - businessOwnerLastName: Last name of the business owner (string, optional)
@@ -446,7 +446,7 @@ Returns the created relationship details.
 
 #### `update_relationship` - Update an existing relationship with a third-party vendor
 - id: Relationship ID (number, required)
-- name: Name of the relationship/vendor (string, required)
+- name: Name of the relationship/vendor (string, optional)
 - homepage: Homepage URL of the vendor (string, optional)
 - description: Description of the relationship/vendor (string, optional)
 - contextTypes: List of business context types (object[], optional)
@@ -456,12 +456,7 @@ Returns the created relationship details.
 - businessOwnerLastName: Last name of the business owner (string, optional)
 - tags: List of tags (string[], optional)
 
-Returns the updated relationship details.
-
-#### `partially_update_relationship` - Partially update an existing relationship
-Accepts the same fields as `update_relationship`. Only fields provided in the request are changed; other fields are left untouched.
-
-Returns the updated relationship details.
+Only the fields provided are changed; fields left out keep their current value. Returns the updated relationship details.
 
 #### `search_relationships` - Search for relationships by filter criteria
 Calls `POST /api/v1/relationships/search`. Every filter is optional; filters combine with AND, and values within one list filter combine with OR.

@@ -17,7 +17,7 @@ public record RelationshipCreateInput(
         @ToolParam(
                         required = false,
                         description =
-                                "Homepage URL of the vendor. Leave it out when the third party has no website; never invent a domain. Without a homepage the vendor is matched by name among your organization's own vendors, or created without one.")
+                                "Homepage URL of the vendor. Always give it when the vendor has a website, because it is how the vendor is identified; if you don't know it, ask the user. Leave it out only for a third party with no website, and never invent a domain. Without a homepage the vendor is matched by name among your organization's own vendors, or created without one.")
                 @Nullable
                 @Pattern(
                         regexp = Constants.URL_REGEX,

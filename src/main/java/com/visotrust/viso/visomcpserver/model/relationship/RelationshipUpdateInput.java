@@ -10,7 +10,8 @@ import org.springframework.ai.tool.annotation.ToolParam;
 
 public record RelationshipUpdateInput(
         @ToolParam(description = "ID of the relationship to update") @NotNull Long id,
-        @ToolParam(description = "Name of the relationship/vendor") @NotNull String name,
+        @ToolParam(required = false, description = "Name of the relationship/vendor") @Nullable
+                String name,
         @ToolParam(required = false, description = "Homepage URL of the vendor") @Nullable
                 String homepage,
         @ToolParam(required = false, description = "Description of the relationship/vendor")
