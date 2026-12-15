@@ -424,7 +424,7 @@ Returns a list of assessments associated with the specified relationship.
 
 #### `create_relationship` - Create a new relationship with a third-party vendor
 - name: Name of the relationship/vendor (string, required)
-- homepage: Homepage URL of the vendor (string, required)
+- homepage: Homepage URL of the vendor; leave it out when the third party has no website (string, optional)
 - businessOwnerEmail: Email address of the business owner (string, required)
 - businessOwnerFirstName: First name of the business owner (string, optional)
 - businessOwnerLastName: Last name of the business owner (string, optional)

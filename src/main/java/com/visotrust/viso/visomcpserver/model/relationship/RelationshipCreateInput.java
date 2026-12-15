@@ -10,13 +10,17 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import java.util.List;
 import org.springframework.ai.tool.annotation.ToolParam;
+import org.springframework.util.StringUtils;
 
 public record RelationshipCreateInput(
         @ToolParam(description = "Name of the relationship/vendor") @NotNull String name,
-        @ToolParam(description = "Homepage URL of the vendor")
-                @NotBlank
+        @ToolParam(
+                        required = false,
+                        description =
+                                "Homepage URL of the vendor. Leave it out when the third party has no website; never invent a domain. Without a homepage the vendor is matched by name among your organization's own vendors, or created without one.")
+                @Nullable
                 @Pattern(
-                        regexp = Constants.URL_REGEX + "|",
+                        regexp = Constants.URL_REGEX,
                         message = "Invalid url provided for homepage")
                 String homepage,
         @ToolParam(required = false, description = "Description of the relationship/vendor")
@@ -45,4 +49,10 @@ public record RelationshipCreateInput(
                         required = false,
                         description = "Contact details of the third party vendor representative")
                 @Nullable
-                ThirdPartyContact thirdPartyContact) {}
+                ThirdPartyContact thirdPartyContact) {
+
+    // Models often send "" for an optional string they mean to leave out, and "" is not a URL.
+    public RelationshipCreateInput {
+        homepage = StringUtils.hasText(homepage) ? homepage : null;
+    }
+}

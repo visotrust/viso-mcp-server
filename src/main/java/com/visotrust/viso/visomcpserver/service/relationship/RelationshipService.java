@@ -66,7 +66,8 @@ public class RelationshipService {
     @Tool(
             name = "create_relationship",
             description =
-                    "Create a new relationship with a third-party vendor. Requires vendor name, and a Business Owner email, supports optional information such as homepage, business context, and data types.")
+                    "Create a new relationship with a third-party vendor. Requires vendor name and a Business Owner email, and supports optional information such as homepage, business context, and data types. "
+                            + "Use this tool, without a homepage, for a third party that has no website; create_relationship_by_domain requires a domain.")
     public Relationship createRelationship(RelationshipCreateInput request) {
         return apiService.post(RELATIONSHIPS_API_PATH, request, Relationship.class);
     }
