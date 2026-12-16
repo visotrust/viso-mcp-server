@@ -1,13 +1,11 @@
 /* Copyright (c) 2025 VISO TRUST */
 package com.visotrust.viso.visomcpserver.model.relationship;
 
-import com.visotrust.viso.visomcpserver.model.Constants;
 import com.visotrust.viso.visomcpserver.model.contexttype.SlimContextTypeView;
 import com.visotrust.viso.visomcpserver.model.datatype.SlimDataTypeView;
 import jakarta.annotation.Nullable;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Pattern;
 import java.util.List;
 import org.springframework.ai.tool.annotation.ToolParam;
 import org.springframework.util.StringUtils;
@@ -19,9 +17,7 @@ public record RelationshipCreateInput(
                         description =
                                 "Homepage URL of the vendor. Always give it when the vendor has a website, because it is how the vendor is identified; if you don't know it, ask the user. Leave it out only for a third party with no website, and never invent a domain. Without a homepage the vendor is matched by name among your organization's own vendors, or created without one.")
                 @Nullable
-                @Pattern(
-                        regexp = Constants.URL_REGEX,
-                        message = "Invalid url provided for homepage")
+                @Homepage
                 String homepage,
         @ToolParam(required = false, description = "Description of the relationship/vendor")
                 @Nullable

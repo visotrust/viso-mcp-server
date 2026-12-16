@@ -2,6 +2,7 @@
 package com.visotrust.viso.visomcpserver.model;
 
 public class Constants {
+    // Kept identical to the Client API's URL_REGEX so a homepage it would reject fails here first.
     public static final String URL_REGEX =
-            "(https?:\\/\\/(?:www\\.|(?!www))[a-zA-Z0-9][a-zA-Z0-9-]+[a-zA-Z0-9]\\.[^\\s]{2,}|(?!(.*www\\.){1})[a-zA-Z0-9][a-zA-Z0-9-]+[a-zA-Z0-9]\\.[^\\s]{2,}|https?:\\/\\/(?:www\\.|(?!www))[a-zA-Z0-9]+\\.[^\\s]{2,}|www\\.[a-zA-Z0-9]+\\.[^\\s]{2,})";
+            "(?i)(?:https?:\\/\\/)?(?:(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.){1,126}(?:[a-z]{2,63}|xn--[a-z0-9](?:[a-z0-9-]{0,57}[a-z0-9])?)|\\d{1,3}(?:\\.\\d{1,3}){3})\\.?(?::\\d{1,5})?(?:[\\/?#][^\\s]*)?";
 }
