@@ -10,6 +10,7 @@ import com.visotrust.viso.visomcpserver.model.nthparty.NthParty;
 import com.visotrust.viso.visomcpserver.model.relationship.*;
 import com.visotrust.viso.visomcpserver.service.ApiService;
 import jakarta.annotation.Nullable;
+import jakarta.validation.Valid;
 import java.util.List;
 import java.util.Map;
 import org.springframework.ai.tool.annotation.Tool;
@@ -20,9 +21,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.util.StringUtils;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.util.UriComponentsBuilder;
 
 @Service
+@Validated
 public class RelationshipService {
 
     private static final String RELATIONSHIPS_API_PATH = "/api/v1/relationships";
@@ -66,8 +69,9 @@ public class RelationshipService {
     @Tool(
             name = "create_relationship",
             description =
-                    "Create a new relationship with a third-party vendor. Requires vendor name, and a Business Owner email, supports optional information such as homepage, business context, and data types.")
-    public Relationship createRelationship(RelationshipCreateInput request) {
+                    "Create a new relationship with a third-party vendor. Requires vendor name and a Business Owner email, and supports optional information such as business context and data types. "
+                            + "Give the homepage whenever the vendor has a website. Leave it out only for a third party with no website, which create_relationship_by_domain cannot create because it requires a domain.")
+    public Relationship createRelationship(@Valid RelationshipCreateInput request) {
         return apiService.post(RELATIONSHIPS_API_PATH, request, Relationship.class);
     }
 
@@ -83,16 +87,9 @@ public class RelationshipService {
     @Tool(
             name = "update_relationship",
             description =
-                    "Update an existing relationship with a third-party vendor. Can modify details such as vendor name, homepage, business context, data types, business owner, and tags.")
-    public Relationship updateRelationship(RelationshipUpdateInput request) {
-        return apiService.put(RELATIONSHIPS_API_PATH, request, Relationship.class);
-    }
-
-    @Tool(
-            name = "partially_update_relationship",
-            description =
-                    "Partially update an existing relationship with a third-party vendor. Only updates the fields that are provided in the request, leaving other fields unchanged.")
-    public Relationship partiallyUpdateRelationship(RelationshipUpdateInput request) {
+                    "Update an existing relationship with a third-party vendor, such as its vendor name, homepage, business context, data types, business owner, and tags. "
+                            + "Give its id and only the fields to change; fields left out keep their current value.")
+    public Relationship updateRelationship(@Valid RelationshipUpdateInput request) {
         return apiService.patch(RELATIONSHIPS_API_PATH, request, Relationship.class);
     }
 
