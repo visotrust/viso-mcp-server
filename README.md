@@ -708,6 +708,43 @@ Deletes the advisory with its comments and impact report. This cannot be undone.
 
 Creating, updating and deleting them is recorded in your audit log as `RISK_ADVISORY_CREATED`, `RISK_ADVISORY_UPDATED` and `RISK_ADVISORY_DELETED`.
 
+#### Triage and vendor responses
+
+Your organization gives each risk advisory it can see a status: `NEEDS_EVALUATION`, `REQUESTING_VENDOR_RESPONSES`, `RESOLVED` or `NOT_RELEVANT`. Until someone picks one, an advisory is `NEEDS_EVALUATION` when it is about your organization, one of your vendors or an organization in their risk networks, and `NOT_RELEVANT` otherwise. Vendors are asked about an advisory, reminded and removed in the VISO TRUST app; these tools read where they stand and nothing here contacts a vendor.
+
+#### `get_triaged_risk_advisories` - Get the risk advisories your organization can see, with its triage of each
+- statuses: Only advisories with one of these statuses (string enum[], optional; all when left out)
+- page: Zero-based page number (number, optional, default 0)
+- size: Advisories per page (number, optional, default 100, max 500)
+
+Returns one page of every advisory your organization can see, VISO TRUST's and its own, vulnerabilities included, most recently published first: `totalCount`, `page`, `size`, `hasMore`, and `advisories`. Each has the `advisory`, its `status`, `statusAutomatic` (true when nobody has picked a status), its `assignee`, and `vendorResponses`: how many vendors were `asked`, how many the request `reached` and how many `responded`, and whether one is `overdue` or past the `targetFixDate` it gave.
+
+#### `get_risk_advisory_triage` - Get your organization's triage of one risk advisory
+- id: Risk advisory ID (UUID, required)
+
+Returns its `status`, `statusAutomatic`, `assignee` and `subscribers`.
+
+#### `set_risk_advisory_status` - Change your organization's status for a risk advisory
+- id: Risk advisory ID (UUID, required)
+- status: The status to set (string enum, required)
+
+Any advisory can be closed as `RESOLVED` or `NOT_RELEVANT`, which also closes its vendors' requests to answers and changes. To reopen a closed advisory, set `REQUESTING_VENDOR_RESPONSES` if vendors were asked about it and `NEEDS_EVALUATION` if not; the other is refused. An open advisory moves to `REQUESTING_VENDOR_RESPONSES` only when vendors are asked about it in the app, so a change from one open status to the other is refused. Only your organization's admins and the advisory's assignee can change it, going by the role the token's user has now.
+
+Returns the triage as it stands afterwards.
+
+#### `get_risk_advisory_vendor_responses` - Get the vendors your organization asked about a risk advisory
+- id: Risk advisory ID (UUID, required)
+- page: Zero-based page number (number, optional, default 0)
+- size: Vendors per page (number, optional, default 100, max 500)
+
+Returns one page of the vendors asked, in the order they were asked: `totalCount`, `page`, `size`, `hasMore`, and `vendors`. Each has its `relationshipId`, `vendorName`, `tier`, the `contact` the request went to, its `status` (`NO_RESPONSE`, `COULD_NOT_SEND`, `NOT_AFFECTED`, `AFFECTED_REMEDIATED`, `AFFECTED_REMEDIATING` or `STILL_INVESTIGATING`), `withdrawn` (its relationship was archived before it answered), `dueDate`, `overdue`, when the request was sent, viewed and last reminded, its current `answer` and its `versionCount`.
+
+#### `get_risk_advisory_vendor_response` - Get one vendor's response to a risk advisory
+- id: Risk advisory ID (UUID, required)
+- relationshipId: Your organization's relationship with the vendor (number, required)
+
+Returns the vendor's `response` as listed above, every one of its answer's `versions`, oldest first, and the `evidence` files it submitted, each an attachment on the relationship with the version it came with.
+
 ### Users
 
 #### `get_all_users` - Get all users in your organization
